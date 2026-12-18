@@ -70,15 +70,16 @@ Based on:
 +---------------------------------------------------------------------+
 |                   VERIFICATION LAYER                                 |
 |                                                                      |
-|  Gate 1-3: Unit tests + Lint + Coverage          [all modes]         |
-|  Gate 4:   Architecture checks                    [full/lean]        |
-|  Gate 5:   Evaluator (API + Playwright + Console) [full/lean]        |
-|  Gate 6:   Code reviewer (static quality)         [full/lean]        |
+|  Gate 1:   Unit tests                             [all modes]         |
+|  Gate 2-3: Lint + Coverage                        [full/turbo]        |
+|  Gate 4:   Architecture checks                    [full/turbo]       |
+|  Gate 5:   Evaluator (API + Playwright + Console) [full/turbo]       |
+|  Gate 6:   Code reviewer (static quality)         [full/turbo]       |
 |  Gate 7:   UI standards review (conformance)      [full only]        |
 |  Gate 8:   Security reviewer (OWASP)              [full only]        |
-|  Gate 9:   Mutation testing                       [full/lean]        |
+|  Gate 9:   Mutation testing                       [full/turbo]       |
 |  Gate 10:  Compliance (bias, fairness, PII)       [full only]        |
-|  Gate 11:  Spec gaming detection                  [all modes]        |
+|  Gate 11:  Spec gaming detection                  [all; lean=lite]   |
 |  Gate 12:  Smoke launch (real data)               [all modes]        |
 +--------+------------------+--------------------+--------------------+
          |                  |                    |
@@ -163,8 +164,7 @@ Every quality metric can only move forward, never backward. The 8-gate ratchet:
 | Mode | Cost | Gates | Agent Teams | When to Use |
 |------|------|-------|-------------|-------------|
 | **Full** | $100-300 | All 8 | Yes (phased) | Production apps, complex requirements |
-| **Lean** | $30-80 | 1-6 | Yes | Backend-heavy, internal tools |
-| **Solo** | $5-15 | 1-3 | No | Bug fixes, small features, prototyping |
+| **Lean** | $5-15 | 1, 11-lite, 12 (unit + smoke) | No | Prototypes, internal tools, small features, bug fixes |
 | **Turbo** | $30-50 | 1-3 per commit, 4-8 at end | No | Well-specified + capable model |
 
 ---

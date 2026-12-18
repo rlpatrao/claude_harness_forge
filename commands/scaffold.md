@@ -592,20 +592,20 @@ One-way dependencies only. See `.claude/architecture.md` for full rules.
 
 ## Ratchet Gates (12)
 
-| Gate | Full | Lean | Solo | Turbo |
-|------|------|------|------|-------|
-| 1. Unit tests | ✓ | ✓ | ✓ | Per commit |
-| 2. Lint + types | ✓ | ✓ | ✓ | Per commit |
-| 3. Coverage ≥ baseline | ✓ | ✓ | ✓ | Per commit |
-| 4. Architecture checks | ✓ | ✓ | — | End only |
-| 5. Evaluator (API + Playwright + Console) | ✓ | ✓ | — | End only |
-| 6. Code reviewer | ✓ | ✓ | — | End only |
-| 7. UI standards review | ✓ | — | — | End only |
-| 8. Security reviewer | ✓ | — | — | End only |
-| 9. Mutation testing | ✓ | ✓ | — | End only |
-| 10. Compliance (bias, fairness, PII) | ✓ | — | — | End only |
-| 11. Spec gaming detection | ✓ | ✓ | ✓ | Per commit |
-| 12. Smoke launch (real data) | ✓ | ✓ | ✓ | Per commit |
+| Gate | Full | Lean | Turbo |
+|------|------|------|-------|
+| 1. Unit tests | ✓ | ✓ | Per commit |
+| 2. Lint + types | ✓ | — | Per commit |
+| 3. Coverage ≥ baseline | ✓ | — | Per commit |
+| 4. Architecture checks | ✓ | — | End only |
+| 5. Evaluator (API + Playwright + Console) | ✓ | — | End only |
+| 6. Code reviewer | ✓ | — | End only |
+| 7. UI standards review | ✓ | — | End only |
+| 8. Security reviewer | ✓ | — | End only |
+| 9. Mutation testing | ✓ | — | End only |
+| 10. Compliance (bias, fairness, PII) | ✓ | — | End only |
+| 11. Spec gaming detection | ✓ | Lite | Per commit |
+| 12. Smoke launch (real data) | ✓ | ✓ | Per commit |
 
 ## Git Workflow
 

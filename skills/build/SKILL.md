@@ -1,7 +1,7 @@
 ---
 name: build
 description: Full 12-phase SDLC pipeline. BRD → Architect (up to 11 rounds) → Spec → Design → Observe → Comply → Initialize → Auto (11 gates) → Post-build. Human gates on phases 1-4. Conditional phases 6-7 for AI-native projects.
-argument-hint: "[path-to-BRD] [--mode full|lean|solo|turbo]"
+argument-hint: "[path-to-BRD] [--mode full|lean|turbo]"
 ---
 
 # Build Skill
@@ -18,7 +18,26 @@ Full software development lifecycle pipeline. Orchestrates BRD creation, stack i
 /build                              # Start from /brd interview
 ```
 
-The `--mode` flag controls which ratchet gates `/auto` enforces. Default: `full`.
+The `--mode` flag controls which ratchet gates `/auto` enforces. Default: `full`. Record the chosen mode in `project-manifest.json` → `execution.default_mode` (the single source of truth that hooks, `/evaluate`, and scripts read).
+
+### Lean Mode — Phases Skipped
+
+Lean is the minimal path (unit tests + smoke launch, single coding agent). In Lean mode:
+
+| Phase | Lean |
+|-------|------|
+| 1 — BRD | Run |
+| 2 — Architecture | Run (must still set `verification.dev_bootstrap` / `evaluation.health_check` for web apps — the smoke launch needs them) |
+| 3 — Stories | Run |
+| 3.5 — Test planning / traceability matrix | **Skip** |
+| 4 — UI mockups | **Skip** |
+| 5 — Initialize state | Run, but do not create `mutation-baseline.txt` |
+| 5b — Changelog | Run |
+| 5c / 5d — Findings reporting | **Skip** |
+| 6 — Observability | **Skip** |
+| 7 — Compliance | **Skip** |
+| 8-11 — `/auto --mode lean` | Run |
+| 12 — Post-build | Run (README + Makefile only; skip 12b) |
 
 ---
 
@@ -80,7 +99,7 @@ Run `/status` to display current project progress.
 Create state files before entering the autonomous loop:
 
 1. `.claude/state/coverage-baseline.txt` — Write `0`
-2. `.claude/state/mutation-baseline.txt` — Write `0`
+2. `.claude/state/mutation-baseline.txt` — Write `0` (skip in Lean mode)
 3. `.claude/state/iteration-log.md` — Write header
 4. `.claude/state/cost-log.json` — Write `[]`
 5. `claude-progress.txt` — Write session 0 block:
@@ -155,11 +174,10 @@ Run `/status` to display the final project dashboard with all metrics.
 | Mode | Gates | Cost Estimate | When to Use |
 |------|-------|---------------|-------------|
 | `full` | All 11 gates per group | $100-300 | Production apps, complex requirements |
-| `lean` | Gates 1-6, 9, 11 (skip UI, security, compliance) | $30-80 | Backend-heavy, internal tools |
-| `solo` | Gates 1-3, 11 only | $5-15 | Bug fixes, small features, prototyping |
+| `lean` | Gates 1, 11-lite, 12 (unit tests + smoke launch; no evaluator/generator pair, no contracts) | $5-15 | Prototypes, internal tools, small features, bug fixes |
 | `turbo` | Gates 1-3, 11 per commit; 4-10 once at end | $30-50 | Well-specified + capable model |
 
-**Note:** Gate 11 (spec gaming detection) runs in ALL modes — it cannot be disabled. This prevents agents from gaming the verification system regardless of mode.
+**Note:** Gate 11 (spec gaming detection) runs in ALL modes — it cannot be disabled (Lean runs only its two cheap checks: test-count monotonicity and tautological-assertion scan). Gate 12 (smoke launch) also runs in all modes. This prevents agents from gaming the verification system regardless of mode.
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 name: auto
 description: Autonomous build loop with Karpathy ratcheting, GAN evaluator, browser console capture, UI standards review, 8-gate ratchet, session chaining, and cross-project learnings.
-argument-hint: "[--mode full|lean|solo|turbo] [--group GROUP_ID]"
+argument-hint: "[--mode full|lean|turbo] [--group GROUP_ID]"
 ---
 
 # /auto — Autonomous Build Loop

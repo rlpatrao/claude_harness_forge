@@ -297,7 +297,7 @@ If Priority 3 (listeners) is active and screenshots cannot be captured, log: `WA
 
 ## Layer 3 — Design Checks (Full Mode Only)
 
-Skip this layer entirely in **Lean** or **Solo** mode.
+Not reached in **Lean** mode (the evaluator does not run in Lean — see Mode Behavior).
 
 In Full mode, delegate to the `design-critic` agent:
 - Pass the list of `design_checks` entries from the sprint contract.
@@ -357,7 +357,7 @@ VERDICT: PASS | FAIL
 ## Design Checks
 
 - [PASS] Button uses primary color token ✓
-- [SKIP] Design checks skipped (Lean mode)
+- [SKIP] Design checks skipped (no design_checks in sprint contract)
 
 ## Architecture Checks
 
@@ -380,10 +380,10 @@ The overall VERDICT is PASS only if every check across all layers passes. A sing
 | Mode  | Layer 1 (API) | Layer 2 (Playwright) | Layer 3 (Design) |
 |-------|--------------|---------------------|-----------------|
 | Full  | Run          | Run                 | Run             |
-| Lean  | Run          | Run                 | Skip            |
-| Solo  | No-op — print "Solo mode: skipping evaluator" and exit |
+| Turbo | Run (once, at end) | Run (once, at end) | Run (once, at end) |
+| Lean  | No-op — print "Lean mode: evaluator not used (unit tests + smoke launch only)" and exit |
 
-Determine the current mode from `project-manifest.json` field `mode`. Default to Full if the field is absent.
+Determine the current mode from `project-manifest.json` field `execution.default_mode` (the single source of truth shared with `/auto`, hooks, and scripts). Treat a legacy `solo` value as `lean`. Default to Full if the field is absent.
 
 ## Verdict States
 

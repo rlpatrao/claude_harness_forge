@@ -40,6 +40,11 @@ if [ -d "agents" ] && [ -d "skills" ] && [ ! -d ".claude/agents" ]; then
   exit 0
 fi
 
+# Mode: single source of truth is execution.default_mode. Legacy "solo" == "lean".
+# Lean runs no GAN pair (no contracts, no evaluator) and no coverage ratchet.
+MODE=$(jq -r '.execution.default_mode // "full"' project-manifest.json 2>/dev/null || echo full)
+[ "$MODE" = "solo" ] && MODE=lean
+
 # ==========================================================================
 # 1. GAN SEPARATION: Sprint contracts were negotiated
 # ==========================================================================
@@ -59,6 +64,8 @@ if [ "$contract_count" -gt 0 ]; then
       fail "Contract $contract: missing group field"
     fi
   done
+elif [ "$MODE" = "lean" ]; then
+  pass "No sprint contracts (expected: Lean mode skips GAN negotiation)"
 else
   fail "No sprint contracts found (GAN negotiation did not run)"
 fi
@@ -73,10 +80,9 @@ verdict_count=$(find specs/reviews -name "eval-sprint-*" -o -name "evaluator-rep
 if [ "$verdict_count" -gt 0 ]; then
   pass "Evaluator reports exist: $verdict_count"
 else
-  # Solo mode skips evaluator — check mode
-  mode=$(jq -r '.execution.default_mode // "full"' project-manifest.json 2>/dev/null)
-  if [ "$mode" = "solo" ]; then
-    warn "No evaluator reports (Solo mode skips evaluator)"
+  # Lean mode skips the evaluator by design
+  if [ "$MODE" = "lean" ]; then
+    pass "No evaluator reports (expected: Lean mode skips evaluator)"
   else
     fail "No evaluator reports found (evaluator did not run)"
   fi
@@ -123,7 +129,9 @@ fi
 echo ""
 echo "--- 4. Ratchet: Coverage ---"
 
-if [ -f ".claude/state/coverage-baseline.txt" ]; then
+if [ "$MODE" = "lean" ]; then
+  pass "Coverage ratchet skipped (Lean mode: unit tests + smoke launch only)"
+elif [ -f ".claude/state/coverage-baseline.txt" ]; then
   baseline=$(cat .claude/state/coverage-baseline.txt | tr -d '[:space:]')
   if [ -n "$baseline" ] && [ "$baseline" != "0" ]; then
     pass "Coverage baseline: ${baseline}%"
@@ -380,7 +388,7 @@ if [ "$FAIL" -gt 0 ]; then
 elif [ "$WARN" -gt 5 ]; then
   echo " GAN loop validation: PARTIAL"
   echo " No hard failures, but many warnings suggest the harness"
-  echo " didn't exercise all paths. Try running in Full or Lean mode."
+  echo " didn't exercise all paths. Try running in Full mode."
   exit 0
 else
   echo " GAN loop validation: PASSED"

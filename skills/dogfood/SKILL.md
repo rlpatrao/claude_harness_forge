@@ -1,7 +1,7 @@
 ---
 name: dogfood
 description: Autonomous self-testing of the forge. Creates a test project, runs the full 12-phase pipeline, self-heals on failures, fixes forge bugs when found, and produces a dogfooding report.
-argument-hint: "[prompt] [--type crud|ml|agentic] [--mode full|lean|solo]"
+argument-hint: "[prompt] [--type crud|ml|agentic] [--mode full|lean|turbo]"
 ---
 
 # /dogfood — Autonomous Self-Testing
