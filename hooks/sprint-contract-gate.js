@@ -42,6 +42,17 @@ function findProjectDir(startDir) {
 const scriptDir = path.dirname(path.resolve(__filename));
 const projectDir = findProjectDir(scriptDir) || process.cwd();
 
+// Lean mode has no sprint contracts and no evaluator — nothing to enforce.
+// Mode source of truth: project-manifest.json → execution.default_mode
+// ("solo" is a legacy alias for "lean").
+try {
+  const manifest = JSON.parse(fs.readFileSync(path.join(projectDir, 'project-manifest.json'), 'utf8'));
+  const mode = manifest.execution && manifest.execution.default_mode;
+  if (mode === 'lean' || mode === 'solo') process.exit(0);
+} catch (_) {
+  // No/invalid manifest — fall through to contract-based enforcement.
+}
+
 // Read claude-progress.txt to find current_group
 const progressFile = path.join(projectDir, 'claude-progress.txt');
 

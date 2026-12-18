@@ -198,8 +198,7 @@ Executable skills + reference pattern libraries. Notable additions since v3.0:
 | Mode | Gates | When to Use |
 |---|---|---|
 | **Full** | All 12 | Production SaaS, regulated domains |
-| **Lean** | 1-6, 9 | Internal tools, MVPs with quality needs |
-| **Solo** | 1-3, 11-12 | Prototypes, weekend projects |
+| **Lean** | 1, 11 (lite), 12 — unit tests + smoke launch, single agent, no evaluator | Prototypes, internal tools, small features |
 | **Turbo** | All 12 (batched) | Well-specified projects, Opus 4.6+ |
 
 ---

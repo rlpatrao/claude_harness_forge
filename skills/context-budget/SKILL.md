@@ -163,8 +163,7 @@ Note: Local inference has compute cost (GPU time) not tracked here.
 | Mode | Low | High |
 |------|-----|------|
 | Full | $100 | $300 |
-| Lean | $30 | $80 |
-| Solo | $5 | $15 |
+| Lean | $5 | $15 |
 | Turbo | $30 | $50 |
 
 ---
