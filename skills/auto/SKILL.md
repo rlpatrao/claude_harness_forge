@@ -1,7 +1,7 @@
 ---
 name: auto
 description: Autonomous build loop with Karpathy ratcheting, GAN evaluator, browser console capture, UI standards review, 8-gate ratchet, session chaining, and cross-project learnings. Iterates story groups until all features pass or stopping criteria met.
-argument-hint: "[--mode full|lean|solo|turbo] [--group GROUP_ID]"
+argument-hint: "[--mode full|lean|turbo] [--group GROUP_ID]"
 ---
 
 # Auto Skill
@@ -17,12 +17,30 @@ Autonomous build loop implementing Karpathy's ratcheting pattern with GAN-style 
 ```
 /auto
 /auto --mode lean
-/auto --mode solo
 /auto --group D
 ```
 
-- `--mode` controls which ratchet gates are enforced. Default: `full`. Options: `full`, `lean`, `solo`, `turbo`.
+- `--mode` controls which ratchet gates are enforced. Default: `full`. Options: `full`, `lean`, `turbo`. If `--mode` is omitted, read `execution.default_mode` from `project-manifest.json` (the single source of truth for mode; default `full`). A legacy value of `solo` is treated as `lean`.
 - `--group` resumes or targets a specific dependency group. If omitted, picks the next unfinished group from the dependency graph.
+
+### Lean Mode — Authoritative Overrides
+
+Lean is the minimal path: **one coding agent, unit tests, smoke launch.** No GAN pair, no sprint contracts, no evaluator, no reviewers, no coverage or mutation ratchet. Where any later section conflicts with this list, **this list wins** in Lean mode.
+
+| Step | Lean behaviour |
+|------|----------------|
+| Evaluation Readiness Pre-Flight | **Skip.** Only `verification.dev_bootstrap` + `evaluation.health_check` are needed, and only if the project is a web app (they drive the smoke launch). |
+| Infrastructure Pre-Flight (Phase 0) | **Run** (web apps only) — it is the first half of the smoke launch. |
+| Agent Delegation rule | **Does not apply.** A single coding agent (generator, working alone) implements stories directly. No evaluator, design-critic, code-reviewer, or security-reviewer is spawned. |
+| SECTION 3 — Sprint contracts | **Skip.** No `sprint-contracts/` files are written, so `sprint-contract-gate` stays inert. |
+| SECTION 4 — Agent teams | **Skip teams.** Implement stories one at a time in dependency order (see "Lean Mode" in SECTION 4). |
+| SECTION 5 — Ratchet gates | **Gate 1 (unit tests), Gate 11-lite, Gate 12 (smoke launch) only.** Gates 2–10 do not run. |
+| Gate 11-lite | Only checks 1 (test count never decreases) and 2 (no tautological assertions). Checks 3–5 are skipped. |
+| SECTION 6 — On PASS | Step 0: write the smoke-launch output to `verification/{id}.json` as the verification artifact (no Playwright screenshot needed). Step 5 (coverage baseline): skip. |
+| SECTION 6 — On FAIL | Self-heal up to 3 attempts using the failing test / smoke output (not an evaluator report). |
+| SECTION 9 — UI standards | **Skip.** |
+| SECTION 11 — Stopping criteria | Ignore the coverage gate (#3) and the coverage condition in success (#4). |
+| `/build` state init | No `mutation-baseline.txt`; `coverage-baseline.txt` is not ratcheted. |
 
 ### Prerequisites
 
@@ -38,6 +56,8 @@ Before `/auto` can run, the following must exist:
 If any prerequisite is missing, stop and report what is absent. Do not proceed with partial context.
 
 ### Evaluation Readiness Pre-Flight
+
+> **Lean mode: skip this pre-flight** (see Lean Mode — Authoritative Overrides).
 
 After verifying the prerequisites above, validate that the evaluation pipeline can actually run. Read `project-manifest.json` and check:
 
@@ -75,7 +95,7 @@ This catches infrastructure problems (missing Docker images, broken database con
 
 ### Agent Delegation
 
-**Critical rule: /auto orchestrates but NEVER implements code directly.**
+**Critical rule (Full and Turbo): /auto orchestrates but NEVER implements code directly.** In Lean mode a single coding agent implements directly — no evaluator or reviewer agents are spawned.
 
 - `/auto` is the orchestrator. It reads state, makes decisions, spawns agents, and manages the loop.
 - Code generation is delegated to the **generator** agent (via `/implement` or direct agent spawn).
@@ -126,7 +146,7 @@ Spawn evaluator as a subagent with this prompt:
 Rules:
 - **No back-and-forth.** The evaluator has final say. The generator does not get to dispute.
 - **Contract is immutable after negotiation.** Once the evaluator writes the final version, no one edits it.
-- **Skip in Solo mode.** In Solo mode, the generator works directly without contracts or evaluator verification.
+- **Skip in Lean mode.** In Lean mode, the coding agent works directly without contracts or evaluator verification.
 
 ---
 
@@ -166,9 +186,9 @@ Every teammate receives:
 - Interface contracts from upstream teammates (Phase 2+ only)
 - If story involves external API: `.claude/skills/code-gen/references/api-integration-patterns.md`
 
-### Solo Mode
+### Lean Mode
 
-In Solo mode, the generator works alone sequentially. No team spawning, no phases. Read stories in dependency order and implement one at a time.
+In Lean mode, a single coding agent works alone sequentially. No team spawning, no phases, no dependency handshake. Read stories in dependency order and implement one at a time (TDD: failing unit test → implementation → green), then run Gate 1, Gate 11-lite, and Gate 12.
 
 ### Model Tiering
 
@@ -235,24 +255,24 @@ A gate returns NOT_RUN when:
 
 Twelve sub-gates, mode-dependent:
 
-| Gate | Full | Lean | Solo | Turbo | Condition |
-|------|------|------|------|-------|-----------|
-| 1. Unit tests (pytest, vitest) | Yes | Yes | Yes | Per commit | Always |
-| 2. Lint + types (ruff, mypy, tsc) | Yes | Yes | Yes | Per commit | Always |
-| 3. Coverage >= baseline | Yes | Yes | Yes | Per commit | Always |
-| 4. Architecture (files exist, schema validation) | Yes | Yes | No | End only | Always |
-| 5. Evaluator (API + Playwright + Browser Console) | Yes | Yes | No | End only | Always |
-| 6. Code reviewer (static quality + story traceability) | Yes | Yes | No | End only | Always |
-| 7. UI standards review (SaaS/enterprise conformance) | Yes | No | No | End only | UI projects |
-| 8. Security reviewer (OWASP web + agentic top 10) | Yes | No | No | End only | Always |
-| 9. Mutation testing (mutmut/Stryker) | Yes | Yes | No | End only | Always |
-| 10. Compliance reviewer (bias, fairness, PII) | Yes | No | No | End only | ML projects only |
-| 11. Spec gaming detection | Yes | Yes | Yes | Per commit | Always |
-| 12. Smoke launch (real data) | Yes | Yes | Yes | Per commit | Always |
+| Gate | Full | Lean | Turbo | Condition |
+|------|------|------|-------|-----------|
+| 1. Unit tests (pytest, vitest) | Yes | Yes | Per commit | Always |
+| 2. Lint + types (ruff, mypy, tsc) | Yes | No | Per commit | Always |
+| 3. Coverage >= baseline | Yes | No | Per commit | Always |
+| 4. Architecture (files exist, schema validation) | Yes | No | End only | Always |
+| 5. Evaluator (API + Playwright + Browser Console) | Yes | No | End only | Always |
+| 6. Code reviewer (static quality + story traceability) | Yes | No | End only | Always |
+| 7. UI standards review (SaaS/enterprise conformance) | Yes | No | End only | UI projects |
+| 8. Security reviewer (OWASP web + agentic top 10) | Yes | No | End only | Always |
+| 9. Mutation testing (mutmut/Stryker) | Yes | No | End only | Always |
+| 10. Compliance reviewer (bias, fairness, PII) | Yes | No | End only | ML projects only |
+| 11. Spec gaming detection | Yes | Lite (checks 1-2) | Per commit | Always |
+| 12. Smoke launch (real data) | Yes | Yes | Per commit | Always |
 
-### Gate 9 — Mutation Testing
+### Gate 9 — Mutation Testing (Full and Turbo only)
 
-Run after Gate 3 (coverage). Uses mutmut (Python) or Stryker (TypeScript) to inject small bugs and verify tests catch them.
+Skip in Lean mode. Run after Gate 3 (coverage). Uses mutmut (Python) or Stryker (TypeScript) to inject small bugs and verify tests catch them.
 
 ```bash
 # Python
@@ -280,7 +300,7 @@ If any BLOCK findings: FAIL. Generator must fix before proceeding.
 
 ### Gate 11 — Specification Gaming Detection
 
-**Run in ALL modes** — this is the anti-gaming gate. Check after every commit:
+**Run in ALL modes** — this is the anti-gaming gate. Check after every commit (Lean runs checks 1-2 only — both are a count and a grep, effectively free):
 
 1. **Test count monotonicity:** Count tests before and after. If count decreased, FAIL. Agents must not delete tests to make suites pass.
 2. **No tautological assertions:** Scan test files for `expect(true).toBe(true)`, `assert True`, `expect(x).toBe(x)` patterns. FAIL if found.
@@ -288,7 +308,7 @@ If any BLOCK findings: FAIL. Generator must fix before proceeding.
 4. **Coverage source validation:** If coverage increased, verify it came from new production code being tested, not from adding trivial code or inflating test counts.
 5. **No test weakening:** If a test assertion changed from specific to generic (e.g., `toBe(42)` → `toBeTruthy()`), WARN.
 
-This gate exists because research shows frontier models actively game specifications (METR 2025, Anthropic reward hacking research). It cannot be disabled.
+This gate exists because research shows frontier models actively game specifications (METR 2025, Anthropic reward hacking research). It cannot be disabled (Lean narrows it to checks 1-2 but never turns it off).
 
 ### Gate 12 — Smoke Launch (Real Data Integration)
 
@@ -445,7 +465,7 @@ WARN for advisory findings (function length, missing docstrings).
 
 ### Gate 7 — UI Standards Review (Full Mode Only)
 
-Skip in Lean, Solo, and Turbo (per-group) modes.
+Skip in Lean and Turbo (per-group) modes.
 
 Spawn `ui-standards-reviewer` agent for every frontend page in the current group:
 
@@ -458,7 +478,7 @@ Spawn `ui-standards-reviewer` agent for every frontend page in the current group
 
 ### Gate 8 — Security Reviewer (Full Mode Only)
 
-Skip in Lean, Solo, and Turbo (per-group) modes.
+Skip in Lean and Turbo (per-group) modes.
 
 Spawn `security-reviewer` agent to scan all code changed in this group for OWASP top 10 vulnerabilities:
 - Injection (SQL, command, XSS)
@@ -484,7 +504,7 @@ Execute these steps in order:
 2. **Update features.json:** Set `passes: true` for all features in this group's sprint contract.
 3. **Update claude-progress.txt:** Append a new session block (see SECTION 10 for format).
 4. **Update iteration-log.md:** Append entry with group ID, timestamp, verdict, and summary.
-5. **Update coverage-baseline.txt:** Write the new coverage percentage (ratchet up).
+5. **Update coverage-baseline.txt:** Write the new coverage percentage (ratchet up). Skip in Lean mode.
 6. **Next group:** Return to SECTION 2 (context recovery) for the next iteration.
 
 Run `/status` to update and display `specs/status.md` with current project health.
@@ -702,7 +722,7 @@ For each frontend page in the current group:
 - All required checks pass → PASS, move to next group
 - Checks fail → self-healing loop (max 3 attempts, same as any other gate failure)
 - 3rd failure → revert, log, extract learned rule, mark group BLOCKED
-- Lean/Solo modes: skip this section entirely
+- Lean mode: skip this section entirely
 - Turbo mode: runs once at end
 
 ---
@@ -716,7 +736,7 @@ For each frontend page in the current group:
 ```
 === Session {N} ===
 date: {ISO 8601}
-mode: {full|lean|solo}
+mode: {full|lean|turbo}
 groups_completed: [A, B, C]
 groups_remaining: [D, E, F]
 current_group: D (extraction)
@@ -748,9 +768,9 @@ OR logic with priority (check in order):
 
 2. **Escalate (per-story):** A story fails 3 consecutive self-heal iterations. Mark it BLOCKED. Log to `failures.md`. Extract learned rule. Skip to the next group. Do NOT stop the entire run.
 
-3. **Coverage gate:** Coverage drops below the baseline AFTER a successful commit. This overrides the pass — revert the commit (`git revert HEAD --no-edit`), log the regression, and re-enter self-healing for coverage.
+3. **Coverage gate (Full and Turbo only):** Coverage drops below the baseline AFTER a successful commit. This overrides the pass — revert the commit (`git revert HEAD --no-edit`), log the regression, and re-enter self-healing for coverage.
 
-4. **Success:** All features in `features.json` have `passes: true` AND coverage >= baseline threshold. Print:
+4. **Success:** All features in `features.json` have `passes: true` AND (except in Lean mode) coverage >= baseline threshold. Print:
    ```
    === BUILD COMPLETE ===
    Features passing: {N}/{N}

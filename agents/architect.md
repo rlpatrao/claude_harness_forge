@@ -321,7 +321,7 @@ Record in `project-manifest.json` under `compliance`.
 Always ask this round — applies to all projects.
 
 1. "What's the budget for this build?"
-   - Auto-suggest mode based on BRD complexity: small BRD → Solo/Lean, complex → Full
+   - Auto-suggest mode based on BRD complexity: small BRD → Lean, complex → Full
    - Show estimated cost range per mode
 
 2. "Token budget strategy?"

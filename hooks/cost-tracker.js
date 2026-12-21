@@ -91,12 +91,12 @@ try {
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   mode = (manifest.execution && manifest.execution.default_mode) || 'full';
 } catch (_) {}
+if (mode === 'solo') mode = 'lean'; // legacy alias: Solo was folded into Lean
 
 // Budget ranges by mode
 const budgets = {
   full: [100, 300],
-  lean: [30, 80],
-  solo: [5, 15],
+  lean: [5, 15],
   turbo: [30, 50]
 };
 const budget = budgets[mode] || budgets.full;

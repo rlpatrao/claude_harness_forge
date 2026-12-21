@@ -8,7 +8,7 @@
 # carries the same provenance metadata.
 #
 # Trailers added (only if not already present):
-#   Harness-Lane: <mode>       — full | lean | solo | turbo | dogfood
+#   Harness-Lane: <mode>       — full | lean | turbo | dogfood
 #   Harness-Mode: <session>    — coding-agent | initializer | manual | pipeline
 #   Harness-Iteration: <n>     — iteration number from state/iteration-log.md
 #   Harness-Group: <group>     — sprint/group id if within an auto-loop group

@@ -67,20 +67,22 @@ Model bindings now live in `config/workflows.yaml` (BRD §3.4); agent files refe
 
 ## 12-Gate Ratchet
 
-| Gate | Full | Lean | Solo | Turbo | Condition |
-|------|------|------|------|-------|-----------|
-| 1. Unit tests | Yes | Yes | Yes | Per commit | Always |
-| 2. Lint + types | Yes | Yes | Yes | Per commit | Always |
-| 3. Coverage >= baseline | Yes | Yes | Yes | Per commit | Always |
-| 4. Architecture checks | Yes | Yes | -- | End only | Always |
-| 5. Evaluator (API + Playwright + Console) | Yes | Yes | -- | End only | Always |
-| 6. Code reviewer | Yes | Yes | -- | End only | Always |
-| 7. UI standards review | Yes | -- | -- | End only | UI projects |
-| 8. Security (Web + Agentic OWASP) | Yes | -- | -- | End only | Always |
-| 9. Mutation testing | Yes | Yes | -- | End only | Always |
-| 10. Compliance (bias, fairness, PII) | Yes | -- | -- | End only | ML projects |
-| 11. Spec gaming detection | Yes | Yes | Yes | Per commit | **Always (cannot disable)** |
-| 12. Smoke launch (real data) | Yes | Yes | Yes | Per commit | **Always (cannot disable)** |
+| Gate | Full | Lean | Turbo | Condition |
+|------|------|------|-------|-----------|
+| 1. Unit tests | Yes | Yes | Per commit | Always |
+| 2. Lint + types | Yes | -- | Per commit | Always |
+| 3. Coverage >= baseline | Yes | -- | Per commit | Always |
+| 4. Architecture checks | Yes | -- | End only | Always |
+| 5. Evaluator (API + Playwright + Console) | Yes | -- | End only | Always |
+| 6. Code reviewer | Yes | -- | End only | Always |
+| 7. UI standards review | Yes | -- | End only | UI projects |
+| 8. Security (Web + Agentic OWASP) | Yes | -- | End only | Always |
+| 9. Mutation testing | Yes | -- | End only | Always |
+| 10. Compliance (bias, fairness, PII) | Yes | -- | End only | ML projects |
+| 11. Spec gaming detection | Yes | Lite | Per commit | **Always (cannot disable)** |
+| 12. Smoke launch (real data) | Yes | Yes | Per commit | **Always (cannot disable)** |
+
+**Lean** = minimal path: one coding agent, unit tests + smoke launch, Gate 11-lite (test-count monotonicity + tautological-assertion scan). No generator/evaluator pair, no sprint contracts, no coverage/mutation ratchet. The former **Solo** mode was folded into Lean (`solo` is accepted as a legacy alias). Mode lives in `project-manifest.json` → `execution.default_mode`.
 
 ## BRD v3.0 additions (beyond the 12-gate ratchet)
 

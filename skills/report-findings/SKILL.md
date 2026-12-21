@@ -85,7 +85,7 @@ Write `harness-findings.md` in the project root using the template from `.claude
 
 Populate the following sections:
 
-- **Header:** forge version, stack type, mode (full/lean/solo/turbo), date
+- **Header:** forge version, stack type, mode (full/lean/turbo), date
 - **Gate Outcomes table:** one row per gate with pass/fail/skip, iteration count
 - **Recurring Patterns:** group entries that appear 2+ times, show count and truncated pattern
 - **Hook Violations table:** category, count, example pattern
