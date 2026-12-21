@@ -140,6 +140,7 @@ if [ "$FORGE_MODE" = true ]; then
   check_file "CLAUDE.md"
   check_file "README.md"
   check_file "commands/scaffold.md"
+  check_file "templates/coding-directives.md"
   check_file ".claude-plugin/plugin.json"
 
   # --- 7. Evals ---
@@ -268,6 +269,11 @@ else
   check_file ".claude/architecture.md"
   check_file "project-manifest.json"
   check_file "CLAUDE.md"
+  if grep -q "^## Coding Directives" CLAUDE.md 2>/dev/null; then
+    pass "CLAUDE.md contains Coding Directives"
+  else
+    fail "CLAUDE.md missing '## Coding Directives' (append .claude/templates/coding-directives.md)"
+  fi
   check_file "forge-reference.md"
   check_file "features.json"
   check_file "claude-progress.txt"

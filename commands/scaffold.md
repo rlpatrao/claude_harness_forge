@@ -373,6 +373,8 @@ Then ask: "Which language server do you want?" (auto-detect from stack if archit
 
 Write a slim table of contents tailored to the project. See the CLAUDE.md Template section below.
 
+**Coding Directives (all modes — required):** append the full contents of `.claude/templates/coding-directives.md` (copied in Step 4) to the end of `CLAUDE.md`, verbatim. Do not paraphrase, trim, or tailor it. If `CLAUDE.md` already exists and already has a `## Coding Directives` section, leave it as is.
+
 ## Step 7: Create Output Directories
 
 ```bash
@@ -611,4 +613,6 @@ One-way dependencies only. See `.claude/architecture.md` for full rules.
 
 Branch: `<type>/<short-description>` (feat/, fix/, refactor/, test/, docs/)
 Commits: conventional commits
+
+{verbatim contents of .claude/templates/coding-directives.md — starts with "## Coding Directives"}
 ```
