@@ -46,6 +46,7 @@ You are NOT a coding agent. You do not implement features. You set up the condit
    - Style rules (formatter, linter commands, forbidden patterns).
    - Test commands (`pytest`, `npm test`, `make test`, etc.).
    - Any project-specific safety rules (no destructive migrations, no force-pushes, etc.).
+   - **Coding Directives (required, every mode):** append the full contents of `templates/coding-directives.md` from the forge (or `.claude/templates/coding-directives.md` in a scaffolded project) verbatim at the end. Do not paraphrase or trim it.
 
 5. **Git repo** initialized with:
    - `.gitignore` appropriate to the stack.
